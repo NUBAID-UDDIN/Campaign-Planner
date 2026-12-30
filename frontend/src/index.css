@@ -1,0 +1,36 @@
+@import "tailwindcss";
+:root { --bg: #141311; --fg: #f1eee6; --muted: #9b968c; --line: #ffffff17; --card: #ffffff08; --solid: #1d1b18; color-scheme: dark; }
+:root[data-theme="light"] { --bg: #f4f1ea; --fg: #1b1916; --muted: #6d685f; --line: #0000001a; --card: #ffffffb0; --solid: #fffdf8; color-scheme: light; }
+@theme inline {
+  --font-sans: "Inter Tight", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-display: "Inter Tight", system-ui, sans-serif;
+  --color-ink: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-solid: var(--solid);
+  --color-brand: #ff5f36;
+  --color-night: #1b1916;
+}
+body { color: var(--fg); min-height: 100vh; background:
+  radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 32px 32px,
+  radial-gradient(60rem 40rem at 0% 0%, #b0486826, transparent 70%),
+  radial-gradient(50rem 35rem at 90% 0%, #c25a1e2b, transparent 70%),
+  radial-gradient(45rem 45rem at 100% 70%, #3b47a82e, transparent 70%), var(--bg);
+  background-attachment: fixed; }
+h1, h2, h3 { letter-spacing: -.02em; font-weight: 700; }
+input, textarea, select { width: 100%; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 9px 14px; }
+select option { background: var(--solid); color: var(--fg); }
+input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: #ff5f36; }
+:focus-visible { outline: 2px solid #ff5f36; outline-offset: 2px; }
+button { cursor: pointer; transition: transform .15s, background .15s; }
+button:enabled:hover { transform: translateY(-1px); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.btn, .alt { border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: .9rem; border: 1px solid var(--line); }
+.btn { background: #ff5f36; color: #1b0d07; border-color: #ff5f36; }
+.alt { background: var(--card); }
+.chip-on { background: var(--fg); color: var(--bg); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 22px; backdrop-filter: blur(12px); }
+.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.num { font-family: "Instrument Serif", serif; font-style: italic; color: #ff5f36; font-size: 1.6rem; }
+.paper { --fg: #1b1916; --muted: #64605a; --card: #fff; --line: #0000001f; background: #fff; color: var(--fg); border-radius: 14px; }
