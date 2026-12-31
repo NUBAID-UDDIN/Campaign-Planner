@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { call } from './api'
 import Asset from './Asset'
 import Brief from './Brief'
+import Chat from './Chat'
 import Login from './Login'
 import Plan from './Plan'
 import Stats from './Stats'
@@ -140,6 +141,7 @@ export default function App() {
           </>}
       </main>
 
+      {!state.denied && !state.loading && <Chat token={token} campaign={campaign} act={act} busy={state.busy} error={state.error} titleOf={titleOf} />}
       {state.busy && <p role="status" className="chip-on fixed bottom-4 right-4 z-40 rounded-full px-4 py-2">Working…</p>}
       {modal && <div className="fixed inset-0 z-30 grid place-items-center bg-black/60 p-4" onClick={e => e.target === e.currentTarget && setModal(null)}>
         <div role="dialog" aria-modal="true" className="panel w-full max-w-sm space-y-3 !bg-solid">

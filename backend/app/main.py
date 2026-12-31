@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from .auth import login, marketing_user
+from .chat import parse
 from .checks import LIMITS, check
 from .db import Asset, Audit, Base, Campaign, Session, engine
 from .fix import fix
@@ -51,6 +52,10 @@ class Edit(BaseModel):
 class Login(BaseModel):
     email: str
     password: str
+
+
+class Message(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
 
 
 class Launch(BaseModel):
@@ -201,6 +206,11 @@ def delete(campaign_id: int, user=Depends(marketing_user), db=Depends(database))
     campaign.status = "deleted"  # soft delete: history stays and ids are never reused
     save(db, user, "delete_campaign", campaign.id, campaign.brief["title"])
     return {"deleted": campaign_id}
+
+
+@api.post("/chat")
+def chat(body: Message):
+    return parse(body.message, date.today())
 
 
 @api.get("/audit")

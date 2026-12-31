@@ -2,6 +2,7 @@ import io
 import json
 import os
 import tempfile
+from datetime import date
 
 os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{tempfile.mkdtemp()}/test.db"
 os.environ.pop("GEMINI_API_KEY", None)
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.auth import PASSWORD, login
+from app.chat import parse
 from app.checks import check
 from app.db import Base, engine
 from app.generator import LlmGenerator, TemplateGenerator
@@ -44,7 +46,7 @@ def planned():
     ("get", "/api/campaigns"), ("post", "/api/campaigns"), ("post", "/api/campaigns/1/plan"),
     ("put", "/api/assets/1"), ("post", "/api/assets/1/approve"),
     ("post", "/api/assets/1/regenerate"), ("post", "/api/campaigns/1/launch"), ("get", "/api/audit"),
-    ("delete", "/api/campaigns/1"), ("post", "/api/campaigns/1/reset"), ("post", "/api/assets/1/fix")])
+    ("delete", "/api/campaigns/1"), ("post", "/api/campaigns/1/reset"), ("post", "/api/assets/1/fix"), ("post", "/api/chat")])
 def test_advisor_is_forbidden_everywhere(method, url):
     assert client.request(method, url, headers=ADAM, json={}).status_code == 403
 
@@ -139,3 +141,17 @@ def test_reset_and_delete_keep_the_audit_trail():
     assert client.get("/api/campaigns", headers=MAYA).json() == []
     actions = [a["action"] for a in client.get("/api/audit", headers=MAYA).json()]
     assert actions[:2] == ["delete_campaign", "reset_plan"] and "approve_plan" in actions
+
+
+def test_chat_reads_the_example_but_creates_nothing():
+    message = "Plan a webinar for the Online MBA on Jan 14 with $4,000"
+    brief = parse(message, date(2026, 12, 31))["brief"]
+    assert (brief["event_type"], brief["program"], brief["budget"]) == ("Webinar", "Online MBA", 4000)
+    assert brief["starts_at"] == "2027-01-14T18:00"
+    assert post("/api/chat", {"message": message}).status_code == 200
+    assert client.get("/api/campaigns", headers=MAYA).json() == []
+
+
+def test_chat_asks_for_what_is_missing():
+    reply = post("/api/chat", {"message": "Plan a webinar for the Online MBA"}).json()
+    assert reply == {"missing": ["date", "budget"]}
